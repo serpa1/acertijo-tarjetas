@@ -86,8 +86,12 @@ const dragPoint = new THREE.Vector3();
 const dragOffset = new THREE.Vector3();
 const rotationAxis = new THREE.Vector3(0, 0, 1);
 const cards = new Map();
+const activeTouches = new Map();
 let selectedCard = null;
 let draggedCard = null;
+let touchCard = null;
+let rotatingCard = null;
+let lastTouchAngle = 0;
 let toastTimer = null;
 
 function loadImage(src) {
@@ -234,21 +238,6 @@ function runCardAction(action) {
   }
 }
 
-function setCameraView() {
-  camera.position.set(0, 0, 10.5);
-  orbit.target.set(0, 0, 0);
-  orbit.update();
-}
-
-function resetScene() {
-  CARD_DEFINITIONS.forEach((definition) => {
-    applyInitialTransform(cards.get(definition.id), definition);
-  });
-  setCameraView("front");
-  selectCard(cards.get("card1"));
-  showToast("Escena restablecida");
-}
-
 function showToast(message) {
   clearTimeout(toastTimer);
   toast.textContent = message;
@@ -269,8 +258,28 @@ function getCardMeshes() {
   );
 }
 
+function getTouchAngle() {
+  const [first, second] = [...activeTouches.values()];
+  return Math.atan2(second.y - first.y, second.x - first.x);
+}
+
 function handlePointerDown(event) {
   if (event.button !== 0) return;
+  if (event.pointerType === "touch") {
+    activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touchCard && activeTouches.size >= 2) {
+      event.preventDefault();
+      draggedCard = null;
+      orbit.enabled = false;
+      if (activeTouches.size === 2) {
+        rotatingCard = touchCard;
+        lastTouchAngle = getTouchAngle();
+      }
+      renderer.domElement.setPointerCapture(event.pointerId);
+      return;
+    }
+  }
+
   updatePointer(event);
   const hit = raycaster.intersectObjects(getCardMeshes(), false)[0];
   const card = hit?.object.userData.card;
@@ -279,6 +288,7 @@ function handlePointerDown(event) {
   event.preventDefault();
   selectCard(card);
   draggedCard = card;
+  if (event.pointerType === "touch") touchCard = card;
   orbit.enabled = false;
   dragPlane.constant = -card.userData.lockedZ;
   if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
@@ -288,7 +298,26 @@ function handlePointerDown(event) {
 }
 
 function handlePointerMove(event) {
-  if (!draggedCard) return;
+  if (event.pointerType === "touch" && activeTouches.has(event.pointerId)) {
+    activeTouches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  }
+
+  if (rotatingCard && activeTouches.size >= 2) {
+    event.preventDefault();
+    const angle = getTouchAngle();
+    const delta = Math.atan2(
+      Math.sin(angle - lastTouchAngle),
+      Math.cos(angle - lastTouchAngle),
+    );
+    rotatingCard.rotateOnWorldAxis(rotationAxis, -delta);
+    lastTouchAngle = angle;
+    return;
+  }
+
+  if (!draggedCard) {
+    if (touchCard) event.preventDefault();
+    return;
+  }
   event.preventDefault();
   updatePointer(event);
   if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
@@ -299,10 +328,25 @@ function handlePointerMove(event) {
 }
 
 function handlePointerUp(event) {
-  if (!draggedCard) return;
+  if (event.pointerType === "touch") {
+    activeTouches.delete(event.pointerId);
+  }
   if (renderer.domElement.hasPointerCapture(event.pointerId)) {
     renderer.domElement.releasePointerCapture(event.pointerId);
   }
+
+  if (touchCard) {
+    if (activeTouches.size < 2) rotatingCard = null;
+    if (activeTouches.size > 0) return;
+    touchCard = null;
+    draggedCard = null;
+    queueMicrotask(() => {
+      orbit.enabled = true;
+    });
+    return;
+  }
+
+  if (!draggedCard) return;
   draggedCard = null;
   queueMicrotask(() => {
     orbit.enabled = true;
@@ -337,10 +381,6 @@ function bindUi() {
   document.querySelectorAll("[data-action]").forEach((button) => {
     button.addEventListener("click", () => runCardAction(button.dataset.action));
   });
-  document.querySelectorAll("[data-view]").forEach((button) => {
-    button.addEventListener("click", () => setCameraView(button.dataset.view));
-  });
-  document.querySelector("#reset-scene").addEventListener("click", resetScene);
   renderer.domElement.addEventListener("pointerdown", handlePointerDown, true);
   renderer.domElement.addEventListener("pointermove", handlePointerMove, true);
   renderer.domElement.addEventListener("pointerup", handlePointerUp, true);

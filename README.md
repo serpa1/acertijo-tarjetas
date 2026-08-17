@@ -17,7 +17,8 @@ La app no necesita Internet. Three.js está incluido en `vendor/`.
 ## Controles
 
 - Arrastrar una tarjeta: seleccionarla y moverla en el plano frontal.
+- Girar dos dedos sobre una tarjeta: rotarla libremente; este gesto tiene prioridad sobre el zoom.
 - Botones **Girar izquierda/derecha**: rotarla según el paso elegido.
 - Arrastrar el fondo: desplazar la vista sin cambiar su ángulo frontal.
-- Rueda o pellizco: zoom.
+- Rueda o pellizco sobre el fondo: zoom.
 - Teclas `1`/`2`: seleccionar tarjeta; flechas `←`/`→`: girar; `F`: voltear.

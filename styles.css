@@ -293,9 +293,7 @@ kbd {
   margin-top: 9px;
 }
 
-.action-button,
-.wide-button,
-.reset-button {
+.action-button {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.045);
@@ -310,8 +308,7 @@ kbd {
   text-align: left;
 }
 
-.action-button:hover,
-.wide-button:hover {
+.action-button:hover {
   border-color: rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.075);
 }
@@ -345,99 +342,21 @@ kbd {
   font-size: 0.7rem;
 }
 
-.wide-button {
-  width: 100%;
-  min-height: 35px;
-  margin-top: 9px;
-}
-
-.microcopy {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 0.64rem;
-  line-height: 1.5;
-}
-
-details > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  list-style: none;
-  cursor: pointer;
-}
-
-details > summary::-webkit-details-marker {
-  display: none;
-}
-
-details summary strong {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 0.74rem;
-}
-
-details summary small {
-  display: block;
-  color: var(--muted);
-  font-size: 0.64rem;
-}
-
-.chevron {
-  color: var(--muted);
-  transition: transform 160ms ease;
-}
-
-details[open] .chevron {
-  transform: rotate(180deg);
-}
-
-.help-grid {
-  display: grid;
-  grid-template-columns: 74px 1fr;
-  gap: 8px 10px;
-  align-items: center;
-  padding-top: 14px;
-  color: var(--muted);
-  font-size: 0.67rem;
-}
-
-.help-grid kbd {
-  margin-left: 0;
-}
-
-.panel-footer {
-  margin-top: auto;
-  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-  background: rgba(15, 18, 22, 0.9);
-}
-
-.reset-button {
-  width: 100%;
-  min-height: 41px;
-  border-color: rgba(242, 201, 76, 0.28);
-  background: rgba(242, 201, 76, 0.1);
-  color: var(--accent);
-}
-
-.reset-button:hover {
-  background: rgba(242, 201, 76, 0.16);
-}
-
 @media (max-width: 760px) {
   .app {
-    grid-template-rows: minmax(0, 1fr) min(43vh, 390px);
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-columns: 1fr;
   }
 
   .panel {
+    max-height: min(43vh, 390px);
     border-top: 1px solid var(--border);
     border-left: 0;
     box-shadow: 0 -16px 36px rgba(0, 0, 0, 0.28);
   }
 
   .topbar {
-    padding: max(16px, env(safe-area-inset-top)) 16px 12px;
+    display: none;
   }
 
   .hint {
@@ -451,9 +370,6 @@ details[open] .chevron {
     padding: 14px 16px;
   }
 
-  .panel-footer {
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  }
 }
 
 @media (max-width: 400px) {
