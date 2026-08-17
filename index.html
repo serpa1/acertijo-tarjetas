@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#111418">
+    <title>Acertijo de tarjetas 3D</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="app">
+      <section class="viewport" aria-label="Escena 3D">
+        <div id="scene" class="scene"></div>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Acertijo 3D</p>
+            <h1>Tarjetas</h1>
+          </div>
+          <div class="selection-pill" aria-live="polite">
+            <span class="selection-dot"></span>
+            <span id="selection-label">Tarjeta 1</span>
+          </div>
+        </header>
+        <div class="hint" id="hint">
+          Arrastra una tarjeta para moverla · Fondo para desplazar
+        </div>
+        <div class="loading" id="loading" role="status">
+          <span class="spinner"></span>
+          Cargando tarjetas…
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="panel" aria-label="Controles">
+        <div class="panel-scroll">
+          <section class="control-section">
+            <h2>Seleccionar</h2>
+            <div class="segmented two-cols">
+              <button class="active" data-select="card1">Tarjeta 1 <kbd>1</kbd></button>
+              <button data-select="card2">Tarjeta 2 <kbd>2</kbd></button>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <h2>Manipular</h2>
+            <div class="button-grid">
+              <button class="action-button" data-action="flip">
+                <span class="button-icon">↻</span> Voltear
+              </button>
+              <button class="action-button" data-action="center">
+                <span class="button-icon">⌖</span> Centrar
+              </button>
+              <button class="action-button" data-action="rotate-left">
+                <span class="button-icon">↶</span> Girar izquierda
+              </button>
+              <button class="action-button" data-action="rotate-right">
+                <span class="button-icon">↷</span> Girar derecha
+              </button>
+            </div>
+            <label class="field">
+              <span>Paso de giro</span>
+              <select id="rotation-snap">
+                <option value="5">5°</option>
+                <option value="15" selected>15°</option>
+                <option value="45">45°</option>
+                <option value="90">90°</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="control-section">
+            <h2>Cámara</h2>
+            <button class="wide-button" data-view="front">Centrar vista</button>
+            <p class="microcopy">Arrastrar: desplazar · Rueda o pellizco: zoom · Vista frontal bloqueada</p>
+          </section>
+
+          <details class="control-section help">
+            <summary>
+              <span>
+                <strong>Ayuda y atajos</strong>
+                <small>Cómo controlar la escena</small>
+              </span>
+              <span class="chevron">⌄</span>
+            </summary>
+            <div class="help-grid">
+              <span><kbd>1</kbd> / <kbd>2</kbd></span><span>Seleccionar tarjeta</span>
+              <span>Arrastrar</span><span>Mover tarjeta</span>
+              <span><kbd>←</kbd> / <kbd>→</kbd></span><span>Girar tarjeta</span>
+              <span><kbd>F</kbd></span><span>Voltear tarjeta</span>
+              <span><kbd>Esc</kbd></span><span>Soltar selección</span>
+            </div>
+          </details>
+        </div>
+
+        <footer class="panel-footer">
+          <button class="reset-button" id="reset-scene">Restablecer escena</button>
+        </footer>
+      </aside>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
